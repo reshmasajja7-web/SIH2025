@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BodhaPlay - Student Portal</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+    /* General Body and Header Styles */
+    body {
+      margin: 0;
+      font-family: "Poppins", Arial, sans-serif;
+      color: #333;
+      background: linear-gradient(135deg, #e3f2fd, #f1f8ff);
+    }
+    header {
+      background: linear-gradient(90deg, #6d28d9, #4f46e5, #06b6d4);
+      color: white;
+      padding: 18px 30px;
+      font-size: 26px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      text-align: center;
+      position: relative;
+    }
+    
+    /* Voice Assistant Button in Header */
+    .voice-assistant-btn {
+      position: absolute;
+      top: 50%;
+      right: 30px;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .voice-assistant-btn:hover {
+      background: rgba(255, 255, 255, 0.4);
+      transform: translateY(-50%) scale(1.1);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+    .voice-assistant-btn svg {
+      fill: white;
+    }
+
+    /* Sidebar Styles */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: -30%; /* Hidden by default */
+      width: 30%;
+      height: 100%;
+      background: white;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.2);
+      z-index: 2000;
+      transition: left 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      padding: 30px;
+      box-sizing: border-box;
+      border-radius: 0 20px 20px 0;
+      overflow-y: auto;
+      background-color: #f4f4f5;
+    }
+    .sidebar.active {
+      left: 0;
+    }
+    .sidebar h2 { margin: 0 0 20px; color: #4f46e5; text-align: center; }
+    .sidebar .close-btn { position: absolute; top: 15px; right: 15px; cursor: pointer; font-size: 20px; }
+    .sidebar ul { list-style-type: none; padding: 0; margin: 0; }
+    .sidebar ul li { margin: 15px 0; display: flex; align-items: center; gap: 10px; font-weight: 500; padding: 10px; border-radius: 10px; transition: background 0.3s; cursor: pointer; }
+    .sidebar ul li:hover { background: #e4e4e7; }
+    .sidebar ul li img { width: 24px; height: 24px; }
+    .sidebar ul li select { margin-left: auto; padding: 5px 10px; border-radius: 8px; border: 1px solid #ccc; font-size: 14px; }
+    .profile-photo-wrapper { position: relative; width: 90px; height: 90px; margin: 0 auto 15px; }
+    .profile-photo-wrapper img { width: 90px; height: 90px; border-radius: 50%; border: 3px solid #4f46e5; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+    .edit-icon { position: absolute; bottom: 5px; right: 5px; background: #4f46e5; color: white; border-radius: 50%; width: 24px; height: 24px; font-size: 14px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.2); transition: transform 0.2s ease, background 0.2s ease; }
+    .edit-icon:hover { background: #6d28d9; transform: scale(1.1); }
+
+    /* Main Page Layout */
+    .container { padding: 25px; display: grid; grid-template-columns: 1fr 3fr; gap: 25px; align-items: start; transition: filter 0.4s ease; }
+    .container.blur-active { filter: blur(5px); pointer-events: none; }
+    .card { background: white; border-radius: 20px; padding: 20px; box-shadow: 0 8px 25px rgba(0,0,0,0.1); transition: transform 0.3s, box-shadow 0.3s; margin-bottom: 25px; }
+    .card:hover { transform: translateY(-8px); box-shadow: 0 15px 30px rgba(0,0,0,0.15); }
+    .profile { text-align: center; background: linear-gradient(135deg, #7c3aed, #a78bfa); color: white; position: relative; overflow: hidden; z-index: 1; }
+    .profile::before { content: ''; position: absolute; top: -50px; left: -50px; width: 200%; height: 200%; background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%); transform: rotate(30deg); animation: pulseLight 5s infinite; z-index: 0; }
+    @keyframes pulseLight { 0% { transform: scale(1) rotate(30deg); opacity: 0.1; } 50% { transform: scale(1.1) rotate(30deg); opacity: 0.2; } 100% { transform: scale(1) rotate(30deg); opacity: 0.1; } }
+    .profile img { width: 110px; height: 110px; border-radius: 50%; border: 5px solid white; margin-top: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); transition: transform 0.3s ease; position: relative; z-index: 2; }
+    .profile img:hover { transform: scale(1.1); }
+    .profile h2 { margin: 12px 0 6px; position: relative; z-index: 2; }
+    .progress { background: rgba(255,255,255,0.4); border-radius: 10px; overflow: hidden; margin: 15px 0; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1); position: relative; }
+    .progress-bar { background: linear-gradient(90deg, #22c55e, #16a34a); height: 14px; width: 70%; border-radius: 10px; transition: width 1s ease-in-out; }
+    h3 { margin-bottom: 12px; font-size: 20px; color: #4f46e5; border-left: 5px solid #4f46e5; padding-left: 8px; font-weight: 600; }
+
+    /* Section Grid and Tiles */
+    .section-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 200px); gap: 20px; }
+    .tile { border-radius: 16px; color: white; font-weight: bold; font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; text-align: center; background-size: cover; background-position: center; transition: transform 0.4s, box-shadow 0.4s, background-size 6s; position: relative; overflow: hidden; text-decoration: none; }
+    .tile::after { content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.45); border-radius: 16px; transition: background 0.3s; }
+    .tile:hover::after { background: rgba(0,0,0,0.6); }
+    .tile span { position: relative; z-index: 1; padding: 10px; }
+    .tile:hover { transform: scale(1.05); box-shadow: 0 12px 25px rgba(0,0,0,0.3); background-size: 110%; }
+    
+    /* Section Background Images */
+    .tile-games { background-image: url('https://images.pexels.com/photos/4491533/pexels-photo-4491533.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1'); }
+    .tile-ncert { background-image: url('https://images.pexels.com/photos/207700/pexels-photo-207700.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1'); }
+    .tile-quiz { background-image: url('https://images.pexels.com/photos/2085831/pexels-photo-2085831.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1'); }
+    .tile-teacher { background-image: url('https://images.pexels.com/photos/6325984/pexels-photo-6325984.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1'); }
+    .tile-results { background-image: url('https://images.pexels.com/photos/669612/pexels-photo-669612.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1'); }
+    .tile-dashboard { background-image: url('https://images.pexels.com/photos/3182812/pexels-photo-3182812.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1'); }
+
+    .leaderboard ol { padding-left: 0; margin: 0; list-style-type: none; }
+    .leaderboard li { background: #f0f9ff; margin: 8px 0; padding: 12px 15px; border-radius: 8px; font-weight: 500; border-left: 5px solid #06b6d4; transition: all 0.3s ease; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+    .leaderboard li:hover { background: #e6f4ff; transform: translateX(5px); }
+    .leaderboard li:first-child { background: linear-gradient(90deg, #ffd700, #ffc800); color: #333; border-left: 5px solid #ffae00; font-weight: 600; }
+    .leaderboard li span { font-weight: 700; color: #4f46e5; }
+    .challenges-list { list-style-type: none; padding: 0; margin: 0; }
+    .challenge-item { background: #eef2ff; padding: 12px; border-radius: 10px; margin-bottom: 10px; font-weight: 500; display: flex; align-items: center; justify-content: space-between; border-left: 4px solid #4f46e5; }
+    .challenge-item .status { font-weight: 600; color: #22c55e; }
+    .profile-button { position: absolute; top: 50%; left: 20px; transform: translateY(-50%); display: flex; align-items: center; gap: 10px; background: white; color: #4f46e5; padding: 8px 15px; font-size: 15px; font-weight: 600; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); cursor: pointer; transition: all 0.3s ease; z-index: 1000; }
+    .profile-button:hover { background: #f0f4f8; box-shadow: 0 6px 20px rgba(0,0,0,0.2); transform: translateY(-50%) scale(1.05); }
+
+    /* Voice Assistant Modal Styles */
+    .voice-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 3000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+    .voice-overlay.active { opacity: 1; pointer-events: all; }
+    .voice-modal { background: white; padding: 30px 40px; border-radius: 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2); transform: scale(0.9); transition: transform 0.3s ease; }
+    .voice-overlay.active .voice-modal { transform: scale(1); }
+    .voice-modal h4 { margin-top: 0; font-size: 22px; color: #4f46e5; }
+    .voice-modal p { color: #666; font-size: 16px; margin-bottom: 0; min-height: 24px; }
+    .voice-mic-icon { margin: 15px 0; display: inline-block; }
+    .voice-mic-icon.listening svg { animation: pulseMic 1.5s infinite; }
+    @keyframes pulseMic { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+
+  </style>
+</head>
+<body>
+<!-- Sidebar HTML -->
+<div id="sidebar" class="sidebar">
+  <div class="close-btn" onclick="toggleSidebar()">❌</div>
+  <div class="profile-photo-wrapper"> <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="Profile Icon"> <div class="edit-icon">✏️</div> </div>
+  <h2>Chandu</h2>
+  <ul>
+    <li><img src="https://cdn-icons-png.flaticon.com/512/1828/1828970.png"> Personal Information</li>
+    <li><img src="https://cdn-icons-png.flaticon.com/512/3135/3135768.png"> Grade <select><option>Grade 9</option></select></li>
+    <li><img src="https://cdn-icons-png.flaticon.com/512/484/484582.png"> Language <select><option>English</option></select></li>
+    <li><img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png"> Achievement Badges</li>
+    <li><img src="https://cdn-icons-png.flaticon.com/512/1828/1828490.png"> Logout</li>
+  </ul>
+</div>
+
+<!-- Voice Assistant Modal HTML -->
+<div class="voice-overlay" id="voiceOverlay">
+  <div class="voice-modal">
+    <div class="voice-mic-icon" id="voiceMicIcon">
+      <svg xmlns="http://www.w3.org/2000/svg" height="48px" viewBox="0 0 24 24" width="48px" fill="#4f46e5"><path d="M0 0h24v24H0z" fill="none"/><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.31 6-6.72h-1.7z"/></svg>
+    </div>
+    <h4 id="voiceStatus">Voice Assistant</h4>
+    <p id="voiceTranscript">Click the mic button and speak a command.</p>
+  </div>
+</div>
+
+  <!-- Header HTML -->
+  <header>
+    <div id="profileButton" class="profile-button"> <span class="profile-icon">👤</span> Profile </div>
+    🎓 BodhaPlay – Student Portal
+    <button class="voice-assistant-btn" id="voiceAssistantBtn" aria-label="Activate Voice Assistant">
+      <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px"><path d="M0 0h24v24H0z" fill="none"/><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.31 6-6.72h-1.7z"/></svg>
+    </button>
+  </header>
+
+  <!-- Main Content HTML -->
+  <div class="container" id="mainContainer">
+    <div>
+      <div class="card profile"> <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="Student Avatar"> <h2>Chandu</h2> <p>Grade 9 • Odisha Board</p> <div class="progress"><div class="progress-bar"></div></div> <p>70% Overall Progress</p> </div>
+      <div class="card leaderboard section"> <h3>🏆 Leaderboard</h3> <ol> <li>1. Rathan - <span>1200 pts</span></li> <li>2. Nagesh - <span>1150 pts</span></li> <li>3. Pratibha - <span>1080 pts</span></li>   <li>4. Reshma - <span>950 pts</span></li>
+          <li>5. Shashank - <span>850 pts</span></li></ol> </div>
+    </div>
+    <div>
+      <div class="section-grid">
+        <a href="subject-games.html" class="tile tile-games"><span>🎮 Subject-wise Games</span></a>
+        <a href="ncert-content.html" class="tile tile-ncert"><span>📚 NCERT Content</span></a>
+        <a href="quiz.html" class="tile tile-quiz"><span>❓ Quiz</span></a>
+        <a href="teachers-corner.html" class="tile tile-teacher"><span>👩‍🏫 Teachers Corner</span></a>
+        <a href="results.html" class="tile tile-results"><span>📊 Results</span></a>
+        <a href="dashboard.html" class="tile tile-dashboard"><span>📌 Dashboard</span></a>
+      </div>
+      <div class="card" style="margin-top: 25px;"> <h3>🎯 Daily Challenges</h3> <ul class="challenges-list"> <li class="challenge-item">Complete a Science Quiz <span class="status">✅ Done!</span></li> <li class="challenge-item">Play Math Mania for 5 mins <span class="status">50%</span></li><li class="challenge-item">Read 'The Human Body' chapter <span class="status">0%</span></li> </ul> </div>
+    </div>
+  </div>
+  
+  <script>
+    // --- Page Elements ---
+    const profileButton = document.getElementById('profileButton');
+    const sidebar = document.getElementById('sidebar');
+    const mainContainer = document.getElementById('mainContainer');
+    const voiceAssistantBtn = document.getElementById('voiceAssistantBtn');
+    const voiceOverlay = document.getElementById('voiceOverlay');
+    const voiceStatus = document.getElementById('voiceStatus');
+    const voiceTranscript = document.getElementById('voiceTranscript');
+    const voiceMicIcon = document.getElementById('voiceMicIcon');
+
+    // --- Sidebar Functionality ---
+    function toggleSidebar(forceState) {
+        if (forceState === 'open') {
+            sidebar.classList.add('active');
+            mainContainer.classList.add('blur-active');
+        } else if (forceState === 'close') {
+            sidebar.classList.remove('active');
+            mainContainer.classList.remove('blur-active');
+        } else {
+            sidebar.classList.toggle('active');
+            mainContainer.classList.toggle('blur-active');
+        }
+    }
+
+    profileButton.addEventListener('click', (event) => {
+      toggleSidebar();
+      event.stopPropagation();
+    });
+
+    document.addEventListener('click', (event) => {
+      if (sidebar.classList.contains('active') && !sidebar.contains(event.target) && !profileButton.contains(event.target)) {
+        toggleSidebar('close');
+      }
+    });
+
+    // --- Voice Assistant Functionality ---
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition;
+
+    if (SpeechRecognition) {
+        recognition = new SpeechRecognition();
+        recognition.continuous = false; // Listen for a single command
+        recognition.lang = 'en-US';
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+
+        voiceAssistantBtn.addEventListener('click', () => {
+            voiceStatus.textContent = "Listening...";
+            voiceTranscript.textContent = "Try saying 'Open games' or 'Help'";
+            voiceMicIcon.classList.add('listening');
+            voiceOverlay.classList.add('active');
+            try {
+              recognition.start();
+            } catch(e) {
+              console.error("Recognition may already be active.", e);
+            }
+        });
+
+        recognition.onresult = (event) => {
+            const command = event.results[0][0].transcript.trim().toLowerCase();
+            voiceTranscript.textContent = `You said: "${command}"`;
+            processCommand(command);
+        };
+
+        recognition.onend = () => {
+            voiceMicIcon.classList.remove('listening');
+            // Keep modal visible for a moment to show the result
+            setTimeout(() => {
+                voiceOverlay.classList.remove('active');
+            }, 2000); 
+        };
+
+        recognition.onerror = (event) => {
+            let errorMsg = "Something went wrong. Please try again.";
+            if (event.error === 'no-speech') {
+                errorMsg = "I didn't hear anything. Please try again.";
+            } else if (event.error === 'not-allowed') {
+                errorMsg = "Please allow microphone access to use this feature.";
+            } else if (event.error === 'aborted') {
+                errorMsg = "Listening was cancelled.";
+            }
+            voiceStatus.textContent = "Error";
+            voiceTranscript.textContent = errorMsg;
+        };
+
+    } else {
+        // Hide the voice button if the browser doesn't support the API
+        voiceAssistantBtn.style.display = 'none';
+        console.log("Speech Recognition not supported in this browser.");
+    }
+
+    function processCommand(command) {
+        let response = "Command not recognized.";
+
+        if (command.includes('open games')) {
+            response = "Opening Subject Games...";
+            window.location.href = 'subject-games.html';
+        } else if (command.includes('open quiz')) {
+            response = "Opening the Quiz...";
+            window.location.href = 'quiz.html';
+        }else if (command.includes('open content')) {
+            response = "Opening the NCECRT content...";
+            window.location.href = 'ncert-content.html';
+         } else if (command.includes('show teachers corner')) {
+            response = "Opening the teacher's corner...";
+            window.location.href = 'teachers-corner.html';
+         }else if (command.includes('show results')) {
+            response = "Showing your Results...";
+            window.location.href = 'results.html';
+        } else if (command.includes('open dashboard')) {
+            response = "Opening your Dashboard...";
+            window.location.href = 'dashboard.html';
+        } else if (command.includes('open profile')) {
+            response = "Opening your profile.";
+            toggleSidebar('open');
+        } else if (command.includes('close profile')) {
+            response = "Closing your profile.";
+            toggleSidebar('close');
+        } else if (command.includes('help')) {
+            response = "Available Commands:";
+            // Display help text directly in the transcript area
+            voiceTranscript.innerHTML = `"Open games", "Open quiz", "Show results", "Open profile", "Close profile"`;
+        }
+        
+        voiceStatus.textContent = response;
+    }
+  </script>
+</body>
+</html>

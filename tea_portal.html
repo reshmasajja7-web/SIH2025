@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>BodhaPlay - Teacher Portal</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+    :root {
+      --primary: #6d28d9;
+      --primary-dark: #4f46e5;
+      --accent: #06b6d4;
+      --secondary: #1cc88a;
+      --danger: #e11d48;
+      --bg: #f4f7fb;
+      --text: #2c3e50;
+      --muted: #7b8794;
+      --card: #fff;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Poppins", Arial, sans-serif; }
+    body { background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; }
+
+    header {
+      background: linear-gradient(90deg, var(--primary), var(--primary-dark), var(--accent));
+      color: white; padding: 16px 30px; font-size: 22px; font-weight: 600;
+      letter-spacing: 0.5px; text-align: center; position: relative;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 1000;
+    }
+
+    .profile-button {
+      position: absolute; top: 50%; left: 20px; transform: translateY(-50%);
+      background: white; color: var(--primary-dark); padding: 6px 15px; font-size: 14px;
+      font-weight: 600; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      cursor: pointer; z-index: 1000; transition: all 0.3s;
+    }
+    .profile-button:hover { background: var(--accent); color: white; }
+
+    .container { display: flex; flex: 1; }
+    
+    /* Sidebar */
+    nav {
+      width: 240px; background: linear-gradient(180deg, var(--primary-dark), var(--primary));
+      color: #fff; display: flex; flex-direction: column; padding: 20px 15px;
+      position: sticky; top: 0; height: 100vh;
+    }
+    nav a {
+      color: #fff; text-decoration: none; padding: 12px 15px; margin: 6px 0; border-radius: 8px;
+      transition: all 0.3s; font-size: 15px; display: flex; align-items: center; gap: 8px;
+    }
+    nav a:hover, nav a.active { background: rgba(255,255,255,0.2); }
+
+    main { flex: 1; padding: 25px; overflow-y: auto; }
+    section { display: none; animation: fadeIn 0.4s ease; }
+    section.active { display: block; }
+
+    .card { background: var(--card); padding: 20px; border-radius: 14px; 
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
+    h3 { margin-bottom: 15px; color: var(--text); }
+
+    .form-group { margin-bottom: 15px; }
+    label { display: block; font-weight: 500; margin-bottom: 5px; }
+    input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; }
+
+    .btn { background: var(--primary-dark); color: white; padding: 8px 12px; border: none;
+      border-radius: 8px; cursor: pointer; font-weight: 500; transition: 0.3s; }
+    .btn:hover { background: var(--primary); }
+    .btn-danger { background: var(--danger); }
+    .btn-success { background: var(--secondary); }
+
+    .question-card { background: #f9fafb; border: 1px solid #ddd; border-radius: 8px; padding: 15px; margin-bottom: 15px; }
+
+    /* Doubts */
+    .doubt-card { border: 1px solid #ddd; padding: 15px; border-radius: 10px; margin-bottom: 15px; background: #fafafa; }
+    .doubt-card.resolved { border-left: 5px solid var(--secondary); background: #f0fff7; }
+    .doubt-header { font-weight: 600; margin-bottom: 8px; color: var(--primary-dark); }
+    .doubt-text { margin-bottom: 10px; color: var(--text); font-size: 14px; }
+    .tag { display: inline-block; padding: 4px 10px; font-size: 12px; border-radius: 20px; margin-right: 6px; cursor: pointer; }
+    .tag.math { background: #dbeafe; color: #1e3a8a; }
+    .tag.science { background: #dcfce7; color: #065f46; }
+    .tag.all { background: #fef9c3; color: #92400e; }
+
+    /* Profile Sidebar */
+    #sidebar {
+      position: fixed; top: 0; left: -320px; width: 320px; height: 100%;
+      background: #fff; box-shadow: 2px 0 12px rgba(0,0,0,0.25); z-index: 2000; transition: left 0.4s;
+      padding: 30px; overflow-y: auto; border-radius: 0 20px 20px 0;
+    }
+    #sidebar.active { left: 0; }
+    #sidebar .close-btn { position: absolute; top: 15px; right: 15px; cursor: pointer; font-size: 20px; }
+
+    .profile-header { text-align: center; margin-bottom: 20px; }
+    .profile-pic {
+      width: 100px; height: 100px; border-radius: 50%; margin: 0 auto 10px; display: block;
+      border: 3px solid var(--primary-dark); object-fit: cover;
+    }
+    .profile-header h2 {
+      font-size: 20px; font-weight: 600; color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+    .profile-header .designation {
+      font-size: 14px; color: var(--muted); margin-bottom: 6px;
+    }
+    .status-badge {
+      display: inline-block; background: var(--secondary); color: white;
+      font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 20px;
+    }
+
+    .profile-info { margin: 20px 0; }
+    .info-row {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 14px; color: var(--text);
+      padding: 8px 0; border-bottom: 1px solid #eee;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-row strong { color: var(--primary-dark); }
+
+    .profile-actions { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+
+    /* Tables */
+    table { width:100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+    th, td { padding: 10px; border: 1px solid #ddd; }
+    th { background: var(--primary-dark); color: white; }
+    tr:nth-child(even) { background: #f9fafb; }
+
+    @keyframes fadeIn { from { opacity:0; transform: translateY(10px);} to { opacity:1; transform: translateY(0);} }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div id="sidebar">
+    <div class="close-btn" onclick="toggleSidebar('close')">❌</div>
+    <div class="profile-header">
+      <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="Profile Picture" class="profile-pic">
+      <h2>John Doe</h2>
+      <p class="designation">Senior Teacher</p>
+      <span class="status-badge">✔ Active</span>
+    </div>
+
+    <div class="profile-info">
+      <div class="info-row">📧 <span><strong>Email:</strong> johndoe@example.com</span></div>
+      <div class="info-row">📱 <span><strong>Mobile:</strong> +91 9876543210</span></div>
+      <div class="info-row">🏫 <span><strong>School:</strong> Green Valley High School</span></div>
+      <div class="info-row">📘 <span><strong>Subject:</strong>Science</span></div>
+    </div>
+
+    <div class="profile-actions">
+      <button class="btn btn-success" onclick="changePassword()">Change Password</button>
+      <button class="btn btn-danger" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="profile-button" id="profileButton">👤 Profile</div>
+    🎓 BodhaPlay - Teacher Portal
+  </header>
+
+  <div class="container">
+    <!-- Navigation -->
+    <nav>
+      <a href="#" onclick="showSection('create-assignment')" class="active">📝 Create Assignment</a>
+      <a href="#" onclick="showSection('doubts')">❓ Student Doubts</a>
+      <a href="#" onclick="showSection('assignments')">📂 Assignments</a>
+      <a href="#" onclick="showSection('progress')">📊 Student Progress</a>
+      <a href="#" onclick="showSection('resources')">📚 Resources</a>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+      <!-- Create Assignment -->
+      <section id="create-assignment" class="active">
+        <div class="card">
+          <h3>Create Assignment</h3>
+          <p style="color:var(--muted); font-size:14px; margin-bottom:10px;">
+            Tip: Use MCQs for quick evaluation, essays for critical thinking. Select the appropriate subject.
+          </p>
+          <form id="assignmentForm">
+            <div class="form-group"><label>Assignment Name</label><input type="text" id="assignmentName"></div>
+            <div class="form-group">
+              <label>Subject</label>
+              <select id="assignmentSubject">
+                <option value="">Select Subject</option>
+                <option>Math</option>
+                <option>Science</option>
+                <option>English</option>
+                <option>Social Studies</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Assignment Type</label>
+              <select id="assignmentType" onchange="toggleQuestionType()">
+                <option value="">Select Type</option>
+                <option value="mcq">MCQ</option>
+                <option value="essay">Essay</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Instructions</label><textarea id="instructions" rows="3"></textarea></div>
+            <div id="questionsContainer"></div>
+            <button type="button" class="btn" onclick="addQuestion()">➕ Add Question</button>
+            <button type="button" class="btn btn-success" onclick="postAssignment()">📤 Post</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Doubts Section -->
+      <section id="doubts">
+        <div class="card">
+          <h3>Student Doubts</h3>
+          <p style="color:var(--muted); font-size:14px; margin-bottom:10px;">
+            Filter by subject:
+            <span class="tag math" onclick="filterDoubts('Math')">Math</span>
+            <span class="tag science" onclick="filterDoubts('Science')">Science</span>
+            <span class="tag all" onclick="filterDoubts('All')">All</span>
+          </p>
+          <div id="doubtsList">
+            <div class="doubt-card">
+              <div class="doubt-header">Rohit Kumar - Math</div>
+              <div class="doubt-text">Can you explain quadratic equations with an example?</div>
+              <textarea placeholder="Reply to student..." rows="2" style="width:100%; margin-bottom:8px;"></textarea>
+              <button class="btn btn-success" onclick="resolveDoubt(this)">Mark as Resolved</button>
+            </div>
+            <div class="doubt-card">
+              <div class="doubt-header">Priya Sharma - Science</div>
+              <div class="doubt-text">What is Newton’s 3rd law? Please clarify.</div>
+              <textarea placeholder="Reply to student..." rows="2" style="width:100%; margin-bottom:8px;"></textarea>
+              <button class="btn btn-success" onclick="resolveDoubt(this)">Mark as Resolved</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Assignments Section -->
+      <section id="assignments">
+        <div class="card">
+          <h3>Assignments</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Assignment Name</th>
+                <th>Subject</th>
+                <th>Type</th>
+                <th>Questions</th>
+                <th>Students Attempted</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="assignmentsTable">
+              <tr>
+                <td>Algebra Basics</td>
+                <td>Math</td>
+                <td>MCQ</td>
+                <td>5</td>
+                <td>20 / 25</td>
+                <td>Closed</td>
+              </tr>
+              <tr>
+                <td>Essay on Climate Change</td>
+                <td>Science</td>
+                <td>Essay</td>
+                <td>1</td>
+                <td>18 / 25</td>
+                <td>Active</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Student Progress Section -->
+      <section id="progress">
+        <div class="card">
+          <h3>Student Progress</h3>
+          <p style="color:var(--muted); font-size:14px; margin-bottom:10px;">
+            Visual progress chart shows performance trends across subjects and assignments.
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Student Name</th>
+                <th>Grade</th>
+                <th>Assignments Completed</th>
+                <th>Average Score</th>
+                <th>Progress Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Rohit Kumar</td>
+                <td>9</td>
+                <td>4 / 5</td>
+                <td>78%</td>
+                <td style="color: green; font-weight: 600;">Good</td>
+              </tr>
+              <tr>
+                <td>Priya Sharma</td>
+                <td>9</td>
+                <td>5 / 5</td>
+                <td>92%</td>
+                <td style="color: green; font-weight: 600;">Excellent</td>
+              </tr>
+              <tr>
+                <td>Aman Verma</td>
+                <td>9</td>
+                <td>3 / 5</td>
+                <td>65%</td>
+                <td style="color: orange; font-weight: 600;">Average</td>
+              </tr>
+              <tr>
+                <td>Sonal Singh</td>
+                <td>9</td>
+                <td>2 / 5</td>
+                <td>55%</td>
+                <td style="color: red; font-weight: 600;">Needs Improvement</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Resources Section -->
+      <section id="resources">
+        <div class="card">
+          <h3>Resources</h3>
+          <ul>
+            <li><a href="#">Math Practice Worksheets (PDF)</a></li>
+            <li><a href="#">Science Experiment Videos</a></li>
+            <li><a href="#">Interactive Gamified Learning Games</a></li>
+            <li><a href="#">English Story PDFs</a></li>
+            <li><a href="#">Social Studies Reference Material</a></li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function showSection(id) {
+      document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+      event.target.classList.add('active');
+    }
+    function toggleSidebar(forceState) {
+      const sidebar = document.getElementById('sidebar');
+      if (forceState === 'open') sidebar.classList.add('active');
+      else if (forceState === 'close') sidebar.classList.remove('active');
+      else sidebar.classList.toggle('active');
+    }
+    document.getElementById('profileButton').addEventListener('click', e => {
+      toggleSidebar();
+      e.stopPropagation();
+    });
+    document.addEventListener('click', e => {
+      const sidebar = document.getElementById('sidebar');
+      const profileButton = document.getElementById('profileButton');
+      if (sidebar.classList.contains('active') && !sidebar.contains(e.target) && !profileButton.contains(e.target)) {
+        toggleSidebar('close');
+      }
+    });
+
+    function toggleQuestionType() { document.getElementById("questionsContainer").innerHTML = ""; }
+    function addQuestion() {
+      const type = document.getElementById("assignmentType").value;
+      const container = document.getElementById("questionsContainer");
+      if (!type) return alert("Please select assignment type first!");
+      const q = document.createElement("div"); q.classList.add("question-card");
+      if (type === "mcq") {
+        q.innerHTML = `<label>MCQ Question</label><input type="text">
+          <label>Options (comma separated)</label><input type="text">
+          <label>Correct Answer</label><input type="text">`;
+      } else {
+        q.innerHTML = `<label>Essay Question</label><textarea rows="4"></textarea>`;
+      }
+      container.appendChild(q);
+    }
+    function postAssignment() { alert("Assignment Posted Successfully!"); }
+
+    function resolveDoubt(btn) {
+      const card = btn.closest('.doubt-card');
+      card.classList.add('resolved');
+      btn.style.display = 'none';
+    }
+    function filterDoubts(subject) {
+      const doubts = document.querySelectorAll('.doubt-card');
+      doubts.forEach(d => {
+        if (subject === 'All' || d.querySelector('.doubt-header').innerText.includes(subject)) {
+          d.style.display = 'block';
+        } else {
+          d.style.display = 'none';
+        }
+      });
+    }
+
+    function changePassword() { alert("Redirecting to Change Password..."); }
+    function logout() { alert("Logging Out..."); }
+  </script>
+</body>
+</html>
